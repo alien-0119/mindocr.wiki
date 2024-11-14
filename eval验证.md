@@ -1,5 +1,8 @@
-## 3. 实验结果
-DBNet和DBNet++在ICDAR2015，MSRA-TD500，SCUT-CTW1500，Total-Text和MLT2017数据集上训练。另外，我们在SynthText数据集上进行了预训练，并提供预训练权重下载链接。所有训练结果如下：
+验证了DBNet、CRNN、SVTR在多个数据集上的精度结果，其中括号中的数据为本次实测数据，数据后无括号的说明实测值和原值一致，实测值比原值精度差的已标粗。
+DBNet关注recall、precision、f-score的值；CRNN和SVTR关注accuracy的值。
+
+## DBNet精度结果
+DBNet和DBNet++在ICDAR2015，MSRA-TD500，SCUT-CTW1500，Total-Text和MLT2017数据集上
 
 <details>
    <summary>在采用图模式的ascend 910上实验结果，mindspore版本为2.3.1</summary>
@@ -19,7 +22,6 @@ DBNet和DBNet++在ICDAR2015，MSRA-TD500，SCUT-CTW1500，Total-Text和MLT2017�
    | DBNet++        | ResNet-50    | SynthText      | 1         | 32             | O2| 184.74 s          | 409.21      | 78,.2| 86.81%(86.86%)     | 86.85%(86.86%)        | 86.86%      |  [yaml](dbpp_r50_icdar15_910.yaml)     | [ckpt](https://download.mindspore.cn/toolkits/mindocr/dbnet/dbnetpp_resnet50_910-35dc71f2.ckpt) \| [mindir](https://download.mindspore.cn/toolkits/mindocr/dbnet/dbnetpp_resnet50_910-35dc71f2-e61a9c37.mindir) |
    </div>
 
-   > 链接中模型DBNet的MindIR导出时的输入Shape为`(1,3,736,1280)`，模型DBNet++的MindIR导出时的输入Shape为`(1,3,1152,2048)`。
    ### MSRA-TD500
 
    <div align="center">
@@ -30,7 +32,6 @@ DBNet和DBNet++在ICDAR2015，MSRA-TD500，SCUT-CTW1500，Total-Text和MLT2017�
    | DBNet          | ResNet-50    | SynthText      | 1       | 20             | O2| 108.45 s          | 280.90      | 71.2|  **84.02%(83.33%)**    | **87.48%(86.15%)**     | **85.71%(84.72%)**      | [yaml](db_r50_td500.yaml) | [ckpt](https://download.mindspore.cn/toolkits/mindocr/dbnet/dbnet_resnet50_td500-0d12b5e8.ckpt) |
    </div>
 
-   > MSRA-TD500数据集有300训练集图片和200测试集图片，参考论文[Real-time Scene Text Detection with Differentiable Binarization](https://arxiv.org/abs/1911.08947)，我们训练此权重额外使用了来自HUST-TR400数据集的400训练集图片。可以在此下载全部[数据集](https://paddleocr.bj.bcebos.com/dataset/TD_TR.tar)用于训练。
    ### SCUT-CTW1500
 
    <div align="center">
@@ -61,15 +62,6 @@ DBNet和DBNet++在ICDAR2015，MSRA-TD500，SCUT-CTW1500，Total-Text和MLT2017�
    | DBNet          | ResNet-50    | SynthText      | 8       | 20             | O2| 105.12 s          | 523.60      | 305.6|  76.04%(76.11%)    | **84.51%(84.48%)**     | 80.05%(80.08%)      | [yaml](db_r50_mlt2017.yaml) | [ckpt](https://download.mindspore.cn/toolkits/mindocr/dbnet/dbnet_resnet50_mlt2017-3bd6e569.ckpt) |
    </div>
 
-   ### SynthText
-
-   <div align="center">
-
-   | **model name** | **backbone** | **pretrained** | **cards** | **batch size** | **jit level** | **graph compile** | **ms/step** | **img/s**  | **train loss** | **recipe**                    | **weight**                                                                                          |
-   |----------------|---------|----------------|--------------|----------------|----------------|-------------------|----------------|------------|----------------|-------------------------------|-----------------------------------------------------------------------------------------------------|
-   | DBNet          | ResNet-18    | ImageNet       | 1       | 16             | O2| 78.46 s           | 131.83      | 121.37     | 2.41           | [yaml](db_r18_synthtext.yaml) | [ckpt](https://download.mindspore.cn/toolkits/mindocr/dbnet/dbnet_resnet18_synthtext-251ef3dd.ckpt) |
-   | DBNet          | ResNet-50    | ImageNet       | 1       | 16             | O2| 108.93 s          | 195.07      | 82.02|  2.25          | [yaml](db_r50_synthtext.yaml) | [ckpt](https://download.mindspore.cn/toolkits/mindocr/dbnet/dbnet_resnet50_synthtext-40655acb.ckpt) |
-   </div>
 
 </details>
 
@@ -89,5 +81,40 @@ DBNet和DBNet++在ICDAR2015，MSRA-TD500，SCUT-CTW1500，Total-Text和MLT2017�
 
    </div>
 </details>
-#### 注释：
-- DBNet的训练时长受数据处理部分和不同运行环境的影响非常大。
+
+## CRNN精度结果
+
+#### 在采用图模式的ascend 910上实验结果，mindspore版本为2.3.1
+
+- 在各个基准数据集（IC03，IC13，IC15，IIIT，SVT，SVTP，CUTE）上的准确率：
+
+  <div align="center">
+
+  | **model name** | **backbone** | **cards** | **IC03_860** | **IC03_867** | **IC13_857** | **IC13_1015** | **IC15_1811** | **IC15_2077** | **IIIT5k_3000** | **SVT** | **SVTP** | **CUTE80** | **average** |
+  |:--------------:| :------: |:------------:|:------------:| :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: |:-----------:|
+  |      CRNN      |     VGG7     |1|    94.53%(94.77%)    | 94.00%(93.87%) | 92.18%(92.07%) | 90.74%(90.64%) | 71.95% | 66.06% | 84.10%(84.07%) | 83.93% | 73.33% | 69.44% |   82.03%(82.01%)    |
+  |      CRNN      | ResNet34_vd  |1|    94.42%(95.35%)    | 94.23%(95.27%) | 93.35%(93.70%) | 92.02%(92.71) | 75.92%(75.65%) | 70.15%(69.72%) | 87.73%(87.30%) | 86.40%(86.09%) | 76.28%(78.60%) | 73.96%(72.92%) |   84.45%(84.73%)    |
+  </div>
+
+
+
+#### 在采用图模式的ascend 910*上实验结果，mindspore版本为2.3.1
+
+<div align="center">
+
+| **model name** | **backbone** | **train dataset** | **params(M)** | **cards** | **batch size** | **jit level** | **graph compile** | **ms/step** | **img/s** | **accuracy** |**recipe** | **weight**    |
+|:--------------:|:---------:|:--------------:|:-------------:|:-----------------:|:----------------:|:---------------------:|:----------------------------:|:-----------:|:---------:|:---------------------:|:------------------------------------------------------------------------------------------:|:-------------------------------------------------------------------------------------------------:|
+|      CRNN      |     VGG7     |       MJ+ST       |    8.72     |     8     | 16 |          O2           |      94.36 s      |    14.76    |  8672.09  |        81.31%         | [yaml](https://github.com/mindspore-lab/mindocr/blob/main/configs/rec/crnn/crnn_vgg7.yaml) | [ckpt](https://download-mindspore.osinfra.cn/toolkits/mindocr/crnn/crnn_vgg7-6faf1b2d-910v2.ckpt) |
+</div>
+
+## SVTR精度结果
+#### 在采用图模式的ascend 910上实验结果，mindspore版本为2.3.1
+
+在各个基准数据集上的准确率
+<div align="center">
+
+| **model name** | **IC03_860** | **IC03_867** | **IC13_857** | **IC13_1015** | **IC15_1811** | **IC15_2077** | **IIIT5k_3000** | **SVT** | **SVTP** | **CUTE80** | **average** |
+|:--------------:| :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: |:-----------:|
+|   SVTR-Tiny    | 95.70% | 95.50% | 95.33% | 93.99% | 83.60%(83.55%) | 79.83% | 94.70%(94.67%) | 91.96% | 85.58% | 86.11% |   90.23%(90.22%)    |
+|  SVTR-Tiny-8P  |    95.93%    |    95.62%    |    95.33%    |    93.89%     |    84.32%     |    80.55%     |     94.33%(94.30%)      | 90.57%(90.42%)  |  86.20%(96.05%)  |   86.46%   |   90.32%(90.27%)    |
+</div>
